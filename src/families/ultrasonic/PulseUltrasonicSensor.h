@@ -163,7 +163,7 @@ class PulseUltrasonicSensor {
 
   /** Non-blocking echo timing: attach echo pin, call startPing(), wait for takeEchoEvent(), then completePing(). */
   bool attachEchoInterrupt(uint8_t mode = DF_IRQ_CHANGE) {
-    s_irqTarget_ = this;
+    irqTarget() = this;
     attachGpioInterrupt(echoPin_, PulseUltrasonicSensor::echoIsr, irqLine_, mode);
     return true;
   }
@@ -171,8 +171,8 @@ class PulseUltrasonicSensor {
   void detachEchoInterrupt() {
     detachGpioInterrupt(echoPin_);
     irqLine_.disarm();
-    if (s_irqTarget_ == this) {
-      s_irqTarget_ = nullptr;
+    if (irqTarget() == this) {
+      irqTarget() = nullptr;
     }
   }
 
@@ -223,10 +223,10 @@ class PulseUltrasonicSensor {
 
  private:
   static void echoIsr() {
-    if (s_irqTarget_ == nullptr) {
+    if (irqTarget() == nullptr) {
       return;
     }
-    PulseUltrasonicSensor* self = s_irqTarget_;
+    PulseUltrasonicSensor* self = irqTarget();
     if (digitalRead(self->echoPin_) == HIGH) {
       self->echoStartUs_ = micros();
     } else {
@@ -235,7 +235,10 @@ class PulseUltrasonicSensor {
     }
   }
 
-  static PulseUltrasonicSensor* s_irqTarget_;
+  static PulseUltrasonicSensor*& irqTarget() {
+    static PulseUltrasonicSensor* target = nullptr;
+    return target;
+  }
 
   RangeReading readingFromPulse(uint32_t pulseUs) {
     RangeReading reading;
@@ -292,6 +295,5 @@ class PulseUltrasonicSensor {
 #endif
 };
 
-PulseUltrasonicSensor* PulseUltrasonicSensor::s_irqTarget_ = nullptr;
 
 }  // namespace DiFinders

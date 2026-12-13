@@ -33,8 +33,8 @@ void loop() {
   if (reading.detected()) {
     active = 1;
   }
-  Serial.print(F(active);
-  Serial.print(F(reading.strengthPermille);
+  Serial.print(F("active=")); Serial.print(active);
+  Serial.print(F(" strength_permille=")); Serial.print(reading.strengthPermille); Serial.print(' ');
   Serial.print(F("value="));
   Serial.println(reading.rawValue);
   delay(50);

@@ -16,8 +16,9 @@
 VL53L0X tofSensor;
 
 void setup() {
-  df_serial();
-  df_wire();
+  Serial.begin(115200);
+  Wire.begin();
+  Wire.setClock(100000);
   Serial.println(F("VL53L0X interrupt"));
   if (!tofSensor.begin(Wire, MY_TOF_ADDR)) {
     Serial.println(F("init failed"));
@@ -34,7 +35,13 @@ void loop() {
   RangeReading reading;
   if (tofSensor.takeDataReadyEvent() || tofSensor.dataReady()) {
     if (tofSensor.readIfReady(reading)) {
-      df_show(reading);
+      if (reading.valid()) {
+        Serial.print(F("distance_mm="));
+        Serial.println(reading.distanceMm);
+      } else {
+        Serial.print(F("status="));
+        Serial.println(static_cast<uint8_t>(reading.status));
+      }
     }
   }
   delay(5);

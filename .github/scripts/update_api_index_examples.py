@@ -67,8 +67,8 @@ def main() -> None:
             return line
         ex_str = ", ".join(f"`{e}`" for e in ex[:4])
         if len(ex) > 4:
-            ex_str += ", â€?
-        return line.rstrip() + f" â€?Examples: {ex_str}"
+            ex_str += ", ..."
+        return line.rstrip() + f" - Examples: {ex_str}"
 
     new_text = re.sub(r"^- \[`[^`]+`\]\([^)]+\)[^\n]*$", repl_line, text, flags=re.MULTILINE)
     INDEX.write_text(new_text, encoding="utf-8")

@@ -151,7 +151,7 @@ class VL6180XSensor {
   bool attachDataReadyPin(uint8_t pin, uint8_t mode = DF_IRQ_FALLING) {
     intPin_ = pin;
     pinMode(intPin_, INPUT_PULLUP);
-    s_irqTarget_ = this;
+    irqTarget() = this;
     attachGpioInterrupt(intPin_, VL6180XSensor::irqHandler, irqLine_, mode);
     return true;
   }
@@ -161,8 +161,8 @@ class VL6180XSensor {
       detachGpioInterrupt(intPin_);
     }
     irqLine_.disarm();
-    if (s_irqTarget_ == this) {
-      s_irqTarget_ = nullptr;
+    if (irqTarget() == this) {
+      irqTarget() = nullptr;
     }
   }
 
@@ -274,12 +274,15 @@ class VL6180XSensor {
 
  private:
   static void irqHandler() {
-    if (s_irqTarget_ != nullptr) {
-      gpioInterruptIsr(&s_irqTarget_->irqLine_);
+    if (irqTarget() != nullptr) {
+      gpioInterruptIsr(&irqTarget()->irqLine_);
     }
   }
 
-  static VL6180XSensor* s_irqTarget_;
+  static VL6180XSensor*& irqTarget() {
+    static VL6180XSensor* target = nullptr;
+    return target;
+  }
 
   static constexpr uint8_t kUnassignedPin = 0xFF;
 
@@ -454,6 +457,5 @@ class VL6180XSensor {
   uint8_t intPin_ = kUnassignedPin;
 };
 
-VL6180XSensor* VL6180XSensor::s_irqTarget_ = nullptr;
 
 }  // namespace DiFinders

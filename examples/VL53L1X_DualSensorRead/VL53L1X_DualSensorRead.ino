@@ -46,8 +46,9 @@ void printSensorReading(const char* name, VL53L1X& sensor) {
 }
 
 void setup() {
-  df_serial();
-  df_wire();
+  Serial.begin(115200);
+  Wire.begin();
+  Wire.setClock(100000);
   tofSensorLeft.attachShutdownPin(MY_LEFT_XSHUT);
   tofSensorRight.attachShutdownPin(MY_RIGHT_XSHUT);
   stopBothSensors();
@@ -59,7 +60,7 @@ void setup() {
     Serial.println(F("init failed"));
     while (1) { delay(500); }
   }
-  Serial.println(F("msg"));
+  Serial.println(F("Both sensors ready"));
 }
 
 void loop() {
@@ -74,7 +75,7 @@ void loop() {
     printedAny = 1;
   }
   if (printedAny == 0) {
-    Serial.println(F("msg"));
+    Serial.println(F("Waiting for data"));
   }
   delay(20);
 }

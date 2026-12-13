@@ -86,12 +86,12 @@ def build_family_metadata() -> tuple[dict[str, list[str]], dict[str, list[str]],
 def patch_overview(text: str, class_name: str, aliases: list[str], examples: list[str], bus_line: str) -> str:
     alias_str = ", ".join(f"`{a}`" for a in sorted(set(aliases))[:24])
     if len(aliases) > 24:
-        alias_str += ", â€?
+        alias_str += ", ..."
     if not alias_str:
-        alias_str = "â€?
-    ex_str = ", ".join(f"`{e}`" for e in examples[:6]) if examples else "â€?
+        alias_str = "..."
+    ex_str = ", ".join(f"`{e}`" for e in examples[:6]) if examples else "..."
     if len(examples) > 6:
-        ex_str += ", â€?
+        ex_str += ", ..."
 
     overview_block = (
         "## Overview\n\n"

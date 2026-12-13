@@ -29,7 +29,7 @@ void loop() {
   if (reading.detected()) {
     detected = 1;
   }
-  Serial.print(F(detected);
+  Serial.print(F("detected=")); Serial.print(detected); Serial.print(' ');
   Serial.print(F("distance_mm="));
   Serial.print(irSensor.minMillimeters());
   Serial.print(F("-"));

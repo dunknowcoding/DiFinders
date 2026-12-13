@@ -15,7 +15,7 @@
 HC_SR04 sonar(MY_TRIG, MY_ECHO);
 
 void setup() {
-  df_serial();
+  Serial.begin(115200);
   Serial.println(F("HC_SR04 interrupt echo"));
   sonar.attachEchoInterrupt(DF_IRQ_CHANGE);
 }
@@ -26,11 +26,17 @@ void loop() {
   while (!sonar.takeEchoEvent()) {
     if ((millis() - waitStart) > 35UL) {
       Serial.println(F("echo timeout"));
-      delay(DF_LOOP_MS);
+      delay(120);
       return;
     }
   }
   RangeReading reading = sonar.completePing();
-  df_show(reading);
-  delay(DF_LOOP_MS);
+  if (reading.valid()) {
+    Serial.print(F("distance_mm="));
+    Serial.println(reading.distanceMm);
+  } else {
+    Serial.print(F("status="));
+    Serial.println(static_cast<uint8_t>(reading.status));
+  }
+  delay(120);
 }

@@ -32,7 +32,8 @@ void loop() {
   return;
 #endif
 
-  RangeReading r = distanceSensor.read();
+  distanceSensor.read();
+  const RangeReading& r = distanceSensor.lastReading();
   if (r.status == SensorStatus::Ok || r.status == SensorStatus::OutOfRange) {
     Serial.print(F("distance_mm="));
     Serial.println(r.distanceMm);

@@ -258,3 +258,14 @@ Call `printBoardInfo(Serial);` once in `setup()` to log detected family and logi
 Maintained by [**dunknowcoding**](https://github.com/dunknowcoding) for [**NiusRobotLab**](https://www.youtube.com/@NiusRobotLab).
 
 If this library saved you from a blurry datasheet at 2 a.m., star the repo and open an issue with your exact SKU text.
+
+### STM32duino interrupt and ranging checks
+
+Use the [STMicroelectronics core](https://github.com/stm32duino/Arduino_Core_STM32)
+and run `bash extras/verify-stm32.sh`. The matrix targets Blue Pill F103C8,
+Nucleo F103RB, F446RE, G474RE, L476RG and H743ZI. Select the board's actual
+Wire pins and an interrupt-capable Echo or data-ready pin. Use level shifting
+when the Echo output exceeds the input rating. Use distinct EXTI lines for
+concurrent interrupts. Each sensor class currently routes one interrupt target.
+Validate rising, falling and both-edge callbacks with known pulses before
+relying on measured distances. Builds alone do not validate the wiring.

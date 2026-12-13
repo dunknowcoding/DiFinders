@@ -33,7 +33,7 @@ void setup() {
   distanceSensor.configureTiming(30000);
   tofSensor.begin(Wire, 0x29);
   tofSenseI2c.begin();
-  presenceSensor.begin(MMWAVE_OUT_PIN);
+  presenceSensor.begin();
   Serial.println(F("Platform multi-sensor read"));
 }
 
@@ -56,7 +56,7 @@ void loop() {
 
   presenceSensor.read();
   Serial.print(F("ld2410_detect="));
-  Serial.println(presenceSensor.detected() ? 1 : 0);
+  Serial.println(presenceSensor.presence() ? 1 : 0);
 
   Serial.println();
   delay(600);

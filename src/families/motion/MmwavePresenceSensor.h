@@ -93,7 +93,7 @@ class MmwavePresenceSensor {
 
   bool attachInterruptPin(uint8_t pin, uint8_t mode = DF_IRQ_RISING) {
     irqPin_ = pin;
-    s_irqTarget_ = this;
+    irqTarget() = this;
     attachGpioInterrupt(irqPin_, MmwavePresenceSensor::irqHandler, irqLine_, mode);
     return true;
   }
@@ -103,8 +103,8 @@ class MmwavePresenceSensor {
       detachGpioInterrupt(irqPin_);
     }
     irqLine_.disarm();
-    if (s_irqTarget_ == this) {
-      s_irqTarget_ = nullptr;
+    if (irqTarget() == this) {
+      irqTarget() = nullptr;
     }
   }
 
@@ -134,12 +134,15 @@ class MmwavePresenceSensor {
 
  private:
   static void irqHandler() {
-    if (s_irqTarget_ != nullptr) {
-      gpioInterruptIsr(&s_irqTarget_->irqLine_);
+    if (irqTarget() != nullptr) {
+      gpioInterruptIsr(&irqTarget()->irqLine_);
     }
   }
 
-  static MmwavePresenceSensor* s_irqTarget_;
+  static MmwavePresenceSensor*& irqTarget() {
+    static MmwavePresenceSensor* target = nullptr;
+    return target;
+  }
 
   bool rawState() const {
     return digitalRead(outPin_) == (activeHigh_ ? HIGH : LOW);
@@ -171,6 +174,5 @@ class MmwavePresenceSensor {
   uint8_t irqPin_ = 0xFF;
 };
 
-MmwavePresenceSensor* MmwavePresenceSensor::s_irqTarget_ = nullptr;
 
 }  // namespace DiFinders

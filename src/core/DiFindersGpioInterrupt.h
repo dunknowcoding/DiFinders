@@ -4,12 +4,18 @@
 
 namespace DiFinders {
 
-/** Pin modes for attachInterrupt (same as Arduino constants). */
-#define DF_IRQ_LOW 0
-#define DF_IRQ_HIGH 1
-#define DF_IRQ_CHANGE 2
-#define DF_IRQ_FALLING 3
-#define DF_IRQ_RISING 4
+// Arduino cores use different edge values. Keep the public names, but
+// pass the native constants to the core, including typed PinStatus APIs.
+#if defined(ARDUINO_ARCH_ESP32)
+#define DF_IRQ_LOW ONLOW
+#define DF_IRQ_HIGH ONHIGH
+#else
+#define DF_IRQ_LOW LOW
+#define DF_IRQ_HIGH HIGH
+#endif
+#define DF_IRQ_CHANGE CHANGE
+#define DF_IRQ_FALLING FALLING
+#define DF_IRQ_RISING RISING
 
 /**
  * One GPIO interrupt line. Use one static instance per IRQ pin in the sketch.
@@ -59,7 +65,7 @@ inline void gpioInterruptIsr(GpioInterruptLine* line) {
 inline void attachGpioInterrupt(uint8_t pin, void (*isrFn)(), GpioInterruptLine& line, uint8_t mode) {
   line.arm();
 #if defined(ARDUINO_ARCH_RENESAS) || defined(ARDUINO_ARCH_RP2040) || \
-    defined(ARDUINO_ARCH_SAMD)
+    defined(ARDUINO_ARCH_SAMD) || defined(ARDUINO_ARCH_ZEPHYR) || defined(ARDUINO_ARCH_STM32)
   attachInterrupt(digitalPinToInterrupt(pin), isrFn, static_cast<PinStatus>(mode));
 #else
   attachInterrupt(digitalPinToInterrupt(pin), isrFn, mode);

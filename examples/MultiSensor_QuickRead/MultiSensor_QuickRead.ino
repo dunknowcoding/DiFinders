@@ -48,7 +48,7 @@ void loop() {
   Serial.print(F("line_active="));
   Serial.print(reflectiveSensor.active() ? 1 : 0);
   Serial.print(F(" pir_active="));
-  Serial.println(motionSensor.motion().detected() ? 1 : 0);
+  Serial.println(motionSensor.lastReading().detected() ? 1 : 0);
 
   delay(120);
 }

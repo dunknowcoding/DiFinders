@@ -306,7 +306,7 @@ class VL53L1XSensor {
   bool attachDataReadyPin(uint8_t pin, uint8_t mode = DF_IRQ_FALLING) {
     intPin_ = pin;
     pinMode(intPin_, INPUT_PULLUP);
-    s_irqTarget_ = this;
+    irqTarget() = this;
     attachGpioInterrupt(intPin_, VL53L1XSensor::irqHandler, irqLine_, mode);
     return true;
   }
@@ -316,8 +316,8 @@ class VL53L1XSensor {
       detachGpioInterrupt(intPin_);
     }
     irqLine_.disarm();
-    if (s_irqTarget_ == this) {
-      s_irqTarget_ = nullptr;
+    if (irqTarget() == this) {
+      irqTarget() = nullptr;
     }
   }
 
@@ -410,12 +410,15 @@ class VL53L1XSensor {
 
  private:
   static void irqHandler() {
-    if (s_irqTarget_ != nullptr) {
-      gpioInterruptIsr(&s_irqTarget_->irqLine_);
+    if (irqTarget() != nullptr) {
+      gpioInterruptIsr(&irqTarget()->irqLine_);
     }
   }
 
-  static VL53L1XSensor* s_irqTarget_;
+  static VL53L1XSensor*& irqTarget() {
+    static VL53L1XSensor* target = nullptr;
+    return target;
+  }
 
   static constexpr uint8_t kUnassignedPin = 0xFF;
   static constexpr uint32_t kTimingGuardUs = 4528UL;
@@ -700,6 +703,5 @@ class VL53L1XSensor {
   uint8_t intPin_ = kUnassignedPin;
 };
 
-VL53L1XSensor* VL53L1XSensor::s_irqTarget_ = nullptr;
 
 }  // namespace DiFinders

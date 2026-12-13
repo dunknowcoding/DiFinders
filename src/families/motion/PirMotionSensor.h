@@ -137,7 +137,7 @@ class PirMotionSensor {
   /** GPIO interrupt on the PIR OUT pin (AVR-safe, one active instance per class). */
   bool attachInterruptPin(uint8_t pin, uint8_t mode = DF_IRQ_RISING) {
     irqPin_ = pin;
-    s_irqTarget_ = this;
+    irqTarget() = this;
     attachGpioInterrupt(irqPin_, PirMotionSensor::irqHandler, irqLine_, mode);
     return true;
   }
@@ -147,8 +147,8 @@ class PirMotionSensor {
       detachGpioInterrupt(irqPin_);
     }
     irqLine_.disarm();
-    if (s_irqTarget_ == this) {
-      s_irqTarget_ = nullptr;
+    if (irqTarget() == this) {
+      irqTarget() = nullptr;
     }
   }
 
@@ -162,12 +162,15 @@ class PirMotionSensor {
 
  private:
   static void irqHandler() {
-    if (s_irqTarget_ != nullptr) {
-      gpioInterruptIsr(&s_irqTarget_->irqLine_);
+    if (irqTarget() != nullptr) {
+      gpioInterruptIsr(&irqTarget()->irqLine_);
     }
   }
 
-  static PirMotionSensor* s_irqTarget_;
+  static PirMotionSensor*& irqTarget() {
+    static PirMotionSensor* target = nullptr;
+    return target;
+  }
   void applyProfileDefaults() {
     switch (profile_) {
       case PirModuleProfile::AM312:
@@ -208,6 +211,5 @@ class PirMotionSensor {
   uint8_t irqPin_ = 0xFF;
 };
 
-PirMotionSensor* PirMotionSensor::s_irqTarget_ = nullptr;
 
 }  // namespace DiFinders

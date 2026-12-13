@@ -79,7 +79,7 @@ class DigitalIrBarrierSensor {
 
   bool attachInterruptPin(uint8_t pin, uint8_t mode = DF_IRQ_CHANGE) {
     irqPin_ = pin;
-    s_irqTarget_ = this;
+    irqTarget() = this;
     attachGpioInterrupt(irqPin_, DigitalIrBarrierSensor::irqHandler, irqLine_, mode);
     return true;
   }
@@ -89,8 +89,8 @@ class DigitalIrBarrierSensor {
       detachGpioInterrupt(irqPin_);
     }
     irqLine_.disarm();
-    if (s_irqTarget_ == this) {
-      s_irqTarget_ = nullptr;
+    if (irqTarget() == this) {
+      irqTarget() = nullptr;
     }
   }
 
@@ -124,12 +124,15 @@ class DigitalIrBarrierSensor {
 
  private:
   static void irqHandler() {
-    if (s_irqTarget_ != nullptr) {
-      gpioInterruptIsr(&s_irqTarget_->irqLine_);
+    if (irqTarget() != nullptr) {
+      gpioInterruptIsr(&irqTarget()->irqLine_);
     }
   }
 
-  static DigitalIrBarrierSensor* s_irqTarget_;
+  static DigitalIrBarrierSensor*& irqTarget() {
+    static DigitalIrBarrierSensor* target = nullptr;
+    return target;
+  }
 
   void applyProfileDefaults() {
     switch (profile_) {
@@ -166,6 +169,5 @@ class DigitalIrBarrierSensor {
   uint8_t irqPin_ = 0xFF;
 };
 
-DigitalIrBarrierSensor* DigitalIrBarrierSensor::s_irqTarget_ = nullptr;
 
 }  // namespace DiFinders

@@ -1,8 +1,17 @@
 # Changelog
 
-> **Note:** This file is a local development log. The published Arduino Library Manager
-> version stays at **0.1.0** until the first GitHub release; sections below (0.4.x) record
-> internal milestones during bring-up.
+## 0.1.3 — Example and interrupt portability
+
+- Fix AVR links for VL53L4CD and correct example includes, types and API calls.
+- Use core-specific interrupt modes on Zephyr and STM32. Keep a single
+  interrupt owner per sensor type across translation units.
+- Add a six-board STM32duino build script and repair two documentation tools.
+- Compile and link checks include all 74 examples across representative boards.
+  Optional ToF tests use STM32duino VL53L5CX 1.2.3, L7CX 1.0.3 and L8CX 2.1.0.
+  CAN examples use autowp-mcp2515 1.3.1 where required.
+  No physical sensor timing or range validation was performed.
+
+Older 0.4.x entries below describe internal milestones.
 
 ## 0.1.1 — Nordic nRF52 / nRF53 support (2026-06-22)
 

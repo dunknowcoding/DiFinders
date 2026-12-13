@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dunknowcoding/DiFinders/releases/tag/v0.1.1"><code>v0.1.1</code></a> ·
+  <a href="https://github.com/dunknowcoding/DiFinders/releases/tag/v0.1.3"><code>v0.1.3</code></a> ·
   <code>AVR</code> · <code>UNO R4</code> · <code>ESP32</code> · <code>SAMD</code> · <code>STM32</code> · <code>RP2040 / Pico 2</code> · <code>nRF52 / nRF53</code>
 </p>
 
@@ -50,7 +50,7 @@ Complements Adafruit / DFRobot / SparkFun libraries for the **long tail** of clo
 
 ### Arduino IDE 2.x (recommended)
 
-1. Download [**v0.1.1 source ZIP**](https://github.com/dunknowcoding/DiFinders/archive/refs/tags/v0.1.1.zip) or clone this repo.
+1. Download [**v0.1.3 source ZIP**](https://github.com/dunknowcoding/DiFinders/archive/refs/tags/v0.1.3.zip) or clone this repo.
 2. **Sketch → Include Library → Add .ZIP Library…** → select the `DiFinders` folder (contains `library.properties`).
 3. Restart the IDE. Confirm **Sketch → Include Library → DiFinders** appears.
 4. Install your board package (e.g. **Arduino UNO R4 Boards**, **esp32** by Espressif).

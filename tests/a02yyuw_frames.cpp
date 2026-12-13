@@ -1,0 +1,72 @@
+// Run from repository root: c++ -std=c++11 -Wall -Wextra -Werror -Itests/host tests/a02yyuw_frames.cpp -o /tmp/a02yyuw && /tmp/a02yyuw
+#include "../src/families/ultrasonic/A02YYUWSensor.h"
+#include <array>
+#include <cassert>
+#include <deque>
+
+static uint32_t now;
+uint32_t millis() { return now; }
+void delay(uint32_t ms) { now += ms; }
+
+struct FakeSerial : Stream {
+  std::deque<uint8_t> bytes;
+  int available() override { return static_cast<int>(bytes.size()); }
+  int read() override {
+    if (bytes.empty()) return -1;
+    const int b = bytes.front();
+    bytes.pop_front();
+    return b;
+  }
+};
+
+static std::array<uint8_t, 4> frame(uint16_t distance) {
+  const uint8_t hi = static_cast<uint8_t>(distance >> 8), lo = static_cast<uint8_t>(distance);
+  return {{0xFF, hi, lo, static_cast<uint8_t>(0xFF + hi + lo)}};
+}
+
+int main() {
+  const auto late = frame(1953);
+  const auto split = frame(1000);
+  for (uint16_t n = 511; n <= 4500; n += 255) {
+    FakeSerial serial;
+    DiFinders::A02YYUWSensor sensor(serial);
+    const auto early = frame(n);
+    assert(early[3] == 0xFF);
+    serial.bytes.insert(serial.bytes.end(), early.begin(), early.end());
+    serial.bytes.insert(serial.bytes.end(), late.begin(), late.end());
+    const auto reading = sensor.read();
+    assert(reading.valid() && reading.distanceMm == 1953);
+    assert(sensor.droppedFrameCount() == 1 && sensor.frameErrorCount() == 0);
+  }
+  for (int cut = 1; cut <= 3; ++cut) {
+    FakeSerial serial;
+    DiFinders::A02YYUWSensor sensor(serial);
+    sensor.setTimeout(1);
+    serial.bytes.insert(serial.bytes.end(), late.begin(), late.end());
+    serial.bytes.insert(serial.bytes.end(), split.begin(), split.begin() + cut);
+    assert(sensor.read().distanceMm == 1953);
+    assert(sensor.read().status == DiFinders::SensorStatus::Timeout);
+    serial.bytes.insert(serial.bytes.end(), split.begin() + cut, split.end());
+    const auto reading = sensor.read();
+    assert(reading.valid() && reading.distanceMm == 1000);
+    assert(sensor.droppedFrameCount() == 0 && sensor.frameErrorCount() == 0);
+  }
+  FakeSerial serial;
+  DiFinders::A02YYUWSensor sensor(serial);
+  sensor.setTimeout(1);
+  serial.bytes = {0xFF, 0x01, 0xFF, 0x03, 0xE8, 0xEA};
+  assert(sensor.read().distanceMm == 1000);
+  assert(sensor.frameErrorCount() == 1);
+
+  serial.bytes = {0xFF, 0x03};
+  assert(sensor.read().status == DiFinders::SensorStatus::Timeout);
+  sensor.flushRx();
+  serial.bytes = {0xE8, 0xEA};
+  assert(sensor.read().status == DiFinders::SensorStatus::Timeout);
+  serial.bytes = {0xFF, 0x03};
+  assert(sensor.read().status == DiFinders::SensorStatus::Timeout);
+  FakeSerial replacement;
+  sensor.begin(replacement);
+  replacement.bytes = {0xE8, 0xEA};
+  assert(sensor.read().status == DiFinders::SensorStatus::Timeout);
+}

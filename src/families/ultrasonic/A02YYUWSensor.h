@@ -15,6 +15,7 @@ class A02YYUWSensor {
 
   void begin(Stream& serial) {
     serial_ = &serial;
+    rxIndex_ = 0;
   }
 
   bool ready() const {
@@ -44,12 +45,12 @@ class A02YYUWSensor {
     uint8_t checksum = static_cast<uint8_t>(frame[0] + frame[1] + frame[2]);
     if (frame[0] != 0xFF || checksum != frame[3]) {
       reading.status = SensorStatus::Error;
-      reading.rawValue = static_cast<uint16_t>((frame[1] << 8) | frame[2]);
+      reading.rawValue = static_cast<uint16_t>((static_cast<uint16_t>(frame[1]) << 8) | frame[2]);
       lastReading_ = reading;
       return reading;
     }
 
-    reading.distanceMm = static_cast<uint16_t>((frame[1] << 8) | frame[2]);
+    reading.distanceMm = static_cast<uint16_t>((static_cast<uint16_t>(frame[1]) << 8) | frame[2]);
     reading.rawValue = reading.distanceMm;
     reading.status = reading.distanceMm == 0 ? SensorStatus::OutOfRange : SensorStatus::Ok;
     lastReading_ = reading;
@@ -96,6 +97,7 @@ class A02YYUWSensor {
   uint8_t lastBusError() const { return 0; }
 
   void flushRx() {
+    rxIndex_ = 0;
     while (serial_ != nullptr && serial_->available() > 0) {
       serial_->read();
     }
@@ -108,72 +110,40 @@ class A02YYUWSensor {
   }
  private:
   bool readFrame(uint8_t* frame) {
-    uint8_t temp[4] = {0, 0, 0, 0};
-    uint8_t index = 0;
-    uint32_t start = millis();
+    const uint32_t start = millis();
     bool haveFrame = false;
     while (true) {
       while (serial_->available() > 0) {
-        uint8_t value = static_cast<uint8_t>(serial_->read());
+        const int byte = serial_->read();
+        if (byte < 0) break;
+        const uint8_t value = static_cast<uint8_t>(byte);
+        if (rxIndex_ == 0 && value != 0xFF) continue;
 
-        if (index == 0) {
-          if (value != 0xFF) {
-            continue;
-          }
-          temp[0] = value;
-          index = 1;
-          continue;
-        }
+        rxFrame_[rxIndex_++] = value;
+        if (rxIndex_ < sizeof(rxFrame_)) continue;
 
-        temp[index] = value;
-        ++index;
-
-        if (index < 4) {
-          continue;
-        }
-
-        uint8_t checksum = static_cast<uint8_t>(temp[0] + temp[1] + temp[2]);
-        if (checksum == temp[3]) {
-          frame[0] = temp[0];
-          frame[1] = temp[1];
-          frame[2] = temp[2];
-          frame[3] = temp[3];
+        const uint8_t checksum = static_cast<uint8_t>(rxFrame_[0] + rxFrame_[1] + rxFrame_[2]);
+        if (checksum == rxFrame_[3]) {
+          for (uint8_t i = 0; i < sizeof(rxFrame_); ++i) frame[i] = rxFrame_[i];
+          if (haveFrame) ++droppedFrameCount_;
           haveFrame = true;
           lastFrameTimestampMs_ = millis();
-          if (serial_->available() > 0) {
-            ++droppedFrameCount_;
-          }
+          // A valid checksum can equal 0xFF; it still belongs to this frame.
+          rxIndex_ = 0;
         } else {
           ++frameErrorCount_;
-        }
-
-        if (value == 0xFF) {
-          temp[0] = 0xFF;
-          index = 1;
-        } else {
-          index = 0;
+          // Only rejected bytes can contain a candidate for resynchronization.
+          uint8_t next = 1;
+          while (next < sizeof(rxFrame_) && rxFrame_[next] != 0xFF) ++next;
+          rxIndex_ = 0;
+          for (; next < sizeof(rxFrame_); ++next) rxFrame_[rxIndex_++] = rxFrame_[next];
         }
       }
 
-      if (haveFrame) {
-        return true;
-      }
-      if (expired(start)) {
-        return false;
-      }
+      if (haveFrame) return true;
+      if (expired(start)) return false;
       delay(1);
     }
-  }
-
-  bool readByte(uint8_t& value, uint32_t start) {
-    while (serial_->available() < 1) {
-      if (expired(start)) {
-        return false;
-      }
-      delay(1);
-    }
-    value = static_cast<uint8_t>(serial_->read());
-    return true;
   }
 
   bool expired(uint32_t start) const {
@@ -181,6 +151,8 @@ class A02YYUWSensor {
   }
 
   Stream* serial_ = nullptr;
+  uint8_t rxFrame_[4] = {};
+  uint8_t rxIndex_ = 0;
   uint16_t timeoutMs_ = 150;
   uint16_t frameErrorCount_ = 0;
   uint16_t droppedFrameCount_ = 0;

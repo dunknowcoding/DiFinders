@@ -25,6 +25,49 @@ static std::array<uint8_t, 4> frame(uint16_t distance) {
 }
 
 int main() {
+  // No data, then a valid packet after an interrupted one. FF 01 FF
+  // happens to accept FF (the next header) as its checksum for 511 mm.
+  {
+    now = UINT32_MAX - 180;
+    FakeSerial port;
+    DiFinders::Sen0313Sensor sensor(port);
+    const auto initial = frame(7500);
+    port.bytes.assign(initial.begin(), initial.end());
+    assert(sensor.read().distanceMm == 7500);
+    port.bytes = {0xFF, 1, 0xFF};
+    assert(sensor.read().status == DiFinders::SensorStatus::Timeout);
+    assert(!sensor.lastReading().valid() && sensor.lastReading().distanceMm == 0);
+    const auto fresh = frame(280);
+    port.bytes.assign(fresh.begin(), fresh.end());
+    assert(sensor.read().distanceMm == 280);
+    // The suffix alone must not complete an old frame after a long gap.
+    port.bytes = {0xFF, 0x03};
+    assert(sensor.read().status == DiFinders::SensorStatus::Timeout);
+    port.bytes = {0xE8, 0xEA};
+    assert(sensor.read().status == DiFinders::SensorStatus::Timeout);
+    port.bytes = {0x22, 0xFF, 3, 0xE8, 0x00, 0x17, 0x42};
+    port.bytes.insert(port.bytes.end(), fresh.begin(), fresh.end());
+    assert(sensor.millimeters() == 280 && sensor.frameErrorCount() == 1);
+    FakeSerial replacement;
+    sensor.begin(replacement);
+    assert(!sensor.lastReading().valid() && sensor.lastFrameTimestampMs() == 0);
+    assert(sensor.read().status == DiFinders::SensorStatus::Timeout);
+    replacement.bytes.assign(initial.begin(), initial.end());
+    assert(sensor.read().distanceMm == 7500);
+  }
+  {
+    // Keep available() positive for much longer than the read budget.
+    struct Busy : Stream {
+      int remaining = 200;
+      int available() override { return remaining; }
+      int read() override { --remaining; delay(1); return 0x33; }
+    } noise;
+    DiFinders::Sen0313Sensor sensor(noise);
+    sensor.setTimeout(5);
+    const uint32_t start = now;
+    assert(sensor.read().status == DiFinders::SensorStatus::Timeout);
+    assert(now - start <= 7 && noise.remaining > 0);
+  }
   {
     FakeSerial port;
     DiFinders::Sen0313Sensor outdoor(port);

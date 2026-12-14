@@ -15,6 +15,8 @@ class A02YYUWSensor {
 
   void begin(Stream& serial) {
     serial_ = &serial;
+    lastReading_ = RangeReading{};
+    lastFrameTimestampMs_ = 0;
     rxIndex_ = 0;
   }
 
@@ -119,10 +121,18 @@ class A02YYUWSensor {
     bool haveFrame = false;
     while (true) {
       while (serial_->available() > 0) {
+        // A busy UART may never let the inner loop drain.
+        if (expired(start)) return haveFrame;
         const int byte = serial_->read();
         if (byte < 0) break;
         const uint8_t value = static_cast<uint8_t>(byte);
+        // A short poll timeout can split a frame. After a long gap, the
+        // next header must not serve as a stale packet's checksum.
+        const uint32_t now = millis();
+        const uint32_t gapLimit = timeoutMs_ > 350 ? timeoutMs_ : 350;
+        if (rxIndex_ && now - lastByteMs_ > gapLimit) rxIndex_ = 0;
         if (rxIndex_ == 0 && value != 0xFF) continue;
+        lastByteMs_ = now;
 
         rxFrame_[rxIndex_++] = value;
         if (rxIndex_ < sizeof(rxFrame_)) continue;
@@ -163,6 +173,7 @@ class A02YYUWSensor {
   uint16_t maximumMm_ = UINT16_MAX;
   uint16_t frameErrorCount_ = 0;
   uint16_t droppedFrameCount_ = 0;
+  uint32_t lastByteMs_ = 0;
   uint32_t lastFrameTimestampMs_ = 0;
   RangeReading lastReading_;
 };

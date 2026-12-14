@@ -38,10 +38,13 @@ int main() {
     assert(!sensor.read().valid() && bus.transactions.size() == count + 1);
     bus.failByte = -1;
     bus.nack = 2;
-    assert(!sensor.read().valid() && sensor.lastBusError() == 2);
+    const auto absent = sensor.read();
+    assert(!absent.valid() && absent.distanceMm == 0 && absent.rawValue == 0);
+    assert(sensor.lastBusError() == 2);
     bus.nack = 0;
     bus.replies = {0, 10};
-    assert(sensor.selfTest().passed && sensor.lastBusError() == 0);
+    const auto recovered = sensor.selfTest();
+    assert(recovered.passed && recovered.value == 100 && sensor.lastBusError() == 0);
     bus.replies = {0x11};
     const auto before = bus.transactions.size();
     assert(!sensor.begin(rev, bus) && !sensor.ready());

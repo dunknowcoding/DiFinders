@@ -25,3 +25,14 @@ and PeripheralPins.c. The TX pin is reserved by the constructor.
 Check the actual carrier marking, response interval and logic level on a
 bench. Compare 0.28 m and 7.5 m targets, a blind-zone target and a missing
 echo. A parser test cannot establish acoustic performance.
+
+### Recovery after an interruption
+
+Check `read().valid()` before using the distance. Starting with 0.2.1,
+the shared A02YYUW parser expires partial frames after more than 350 ms
+between consumed bytes, or the configured timeout if longer. A short
+poll can still leave a partial frame for the next call. For a known
+disconnect, use `flushRx()` to discard pending bytes before reconnecting
+or call `begin(newStream)` when replacing a stream. The parser cannot
+date bytes already buffered by the UART or interrupt a blocking Stream
+implementation. A zero timeout still requests an indefinite wait.

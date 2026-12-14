@@ -2,7 +2,7 @@ name: Arduino CI
 
 on:
   push:
-    branches: [main, master, fix/board-module-coverage]
+    branches: [main, master, "fix/**"]
   pull_request:
     branches: [main, master]
   workflow_dispatch:

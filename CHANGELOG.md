@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1
+
+- A02YYUW and SEN0313 discard an incomplete UART packet after a gap longer
+  than 350 ms or the configured read timeout, whichever is longer. Short
+  poll timeouts still allow a split packet to complete.
+- Observe finite read timeouts under continuous input and clear cached
+  distance and frame time when binding a stream with `begin()`.
+- Extend host coverage of reconnects, checksum errors and timer wraparound.
+
 ## 0.2.0
 
 - Add passive I2C ranging for DFRobot SEN0304 Gravity URM09 V1.0 and V3.0.

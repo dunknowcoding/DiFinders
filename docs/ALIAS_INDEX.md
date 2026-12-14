@@ -76,6 +76,7 @@ Example folders are authoritative when listed in [`.github/scripts/alias_example
 | `RCWL1601` | GPIO | [`PulseUltrasonicSensor`](sensors/PulseUltrasonicSensor.md) | `HC_SR04_BasicRead` | ? |
 | `RCWL1655` | GPIO | [`PulseUltrasonicSensor`](sensors/PulseUltrasonicSensor.md) | `HC_SR04_BasicRead` | ? |
 | `RCWL1670` | GPIO | [`PulseUltrasonicSensor`](sensors/PulseUltrasonicSensor.md) | `HC_SR04_BasicRead` | ? |
+| `SEN0313` | UART | [`Sen0313Sensor`](sensors/Sen0313Sensor.md) | `A01NYUB_BasicRead` | ? |
 | `SRF02` | I2C | [`GyUs42I2cSensor`](sensors/GyUs42I2cSensor.md) | `GY_US42_I2C_BasicRead` | ? |
 | `SRF05` | GPIO | [`PulseUltrasonicSensor`](sensors/PulseUltrasonicSensor.md) | `HC_SR04_BasicRead` | ? |
 | `TCRT5000` | GPIO | [`ReflectiveIrSensor`](sensors/ReflectiveIrSensor.md) | `TCRT5000_ReflectiveRead` | ? |
@@ -94,6 +95,7 @@ Example folders are authoritative when listed in [`.github/scripts/alias_example
 | `TOFSenseF2P_UART` | UART | [`NoopLoopToFSensor`](sensors/NoopLoopToFSensor.md) | `TOFSenseF2P_UART_BasicRead` | ? |
 | `TW10SUART` | UART | [`AsciiUartRangeSensor`](sensors/AsciiUartRangeSensor.md) | `TW10S_UART_BasicRead` | ? |
 | `TW10S_UART` | UART | [`AsciiUartRangeSensor`](sensors/AsciiUartRangeSensor.md) | `TW10S_UART_BasicRead` | ? |
+| `URM09` | I2C | [`Urm09Sensor`](sensors/Urm09Sensor.md) | `URM09_BasicRead` | ? |
 | `US015` | UART | [`US100Sensor`](sensors/US100Sensor.md) | `US100_BasicRead` | ? |
 | `US100` | UART | [`US100Sensor`](sensors/US100Sensor.md) | `US100_BasicRead` | ? |
 | `VL53L0X` | I2C | [`VL53L0XSensor`](sensors/VL53L0XSensor.md) | `VL53L0X_ContinuousRead` | ? |

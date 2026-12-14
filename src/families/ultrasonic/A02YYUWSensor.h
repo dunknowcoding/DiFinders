@@ -52,7 +52,8 @@ class A02YYUWSensor {
 
     reading.distanceMm = static_cast<uint16_t>((static_cast<uint16_t>(frame[1]) << 8) | frame[2]);
     reading.rawValue = reading.distanceMm;
-    reading.status = reading.distanceMm == 0 ? SensorStatus::OutOfRange : SensorStatus::Ok;
+    reading.status = (reading.distanceMm < minimumMm_ || reading.distanceMm > maximumMm_)
+                         ? SensorStatus::OutOfRange : SensorStatus::Ok;
     lastReading_ = reading;
     return reading;
   }
@@ -108,6 +109,10 @@ class A02YYUWSensor {
   SensorHealth health() const {
     return makeHealth(ready(), probe().busType, lastReading_.status, 0, lastReading_.distanceMm, faultCount());
   }
+ protected:
+  A02YYUWSensor(uint16_t minimumMm, uint16_t maximumMm, uint16_t timeoutMs)
+      : timeoutMs_(timeoutMs), minimumMm_(minimumMm), maximumMm_(maximumMm) {}
+
  private:
   bool readFrame(uint8_t* frame) {
     const uint32_t start = millis();
@@ -154,10 +159,19 @@ class A02YYUWSensor {
   uint8_t rxFrame_[4] = {};
   uint8_t rxIndex_ = 0;
   uint16_t timeoutMs_ = 150;
+  uint16_t minimumMm_ = 1;
+  uint16_t maximumMm_ = UINT16_MAX;
   uint16_t frameErrorCount_ = 0;
   uint16_t droppedFrameCount_ = 0;
   uint32_t lastFrameTimestampMs_ = 0;
   RangeReading lastReading_;
+};
+
+// Opt-in DFRobot SEN0313. Keep the generic UART aliases unchanged.
+class Sen0313Sensor : public A02YYUWSensor {
+ public:
+  Sen0313Sensor() : A02YYUWSensor(280, 7500, 350) {}
+  explicit Sen0313Sensor(Stream& serial) : Sen0313Sensor() { begin(serial); }
 };
 
 }  // namespace DiFinders

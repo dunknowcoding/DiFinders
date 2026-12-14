@@ -36,6 +36,7 @@
 #include "families/tof/ToFSenseFI2CSensor.h"
 #include "families/ultrasonic/A02YYUWSensor.h"
 #include "families/ultrasonic/GyUs42I2cSensor.h"
+#include "families/ultrasonic/Urm09Sensor.h"
 #include "families/ultrasonic/GyUs42PulseSensor.h"
 #include "families/ultrasonic/MaxBotixAnalogSensor.h"
 #include "families/ultrasonic/PulseUltrasonicSensor.h"
@@ -226,6 +227,8 @@ class A02YYUW : public A02YYUWSensor {
   explicit A02YYUW(Stream& serial) : A02YYUWSensor(serial) {}
 };
 
+using URM09 = Urm09Sensor;
+using SEN0313 = Sen0313Sensor;
 using A01NYUB = A02YYUW;
 using DYP_A01 = A02YYUW;
 using DYP_A01A = A02YYUW;

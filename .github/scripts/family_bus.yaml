@@ -5,6 +5,8 @@ families:
   GyUs42PulseSensor: GPIO
   TFMiniSensor: UART
   A02YYUWSensor: UART
+  Sen0313Sensor: UART
+  Urm09Sensor: I2C
   US100Sensor: UART
   AsciiUartRangeSensor: UART
   NoopLoopToFSensor: UART

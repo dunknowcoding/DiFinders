@@ -2,7 +2,8 @@
  * A02YYUW_BasicRead.ino — UART ultrasonic (DYP A02 family)
  *
  * Serial = Serial Monitor @ 115200
- * Sensor TX -> MCU RX at 9600: UNO R4 D0, NUCLEO-F446RE D2 (PA10, USART1).
+ * Sensor TX -> MCU RX at 9600: UNO R4 D0, NUCLEO-F446RE/F303RE/G071RB D2 (PA10, USART1).
+ * NUCLEO-F767ZI uses D0 (PG9, USART6). Leave D1 (PG14) unconnected.
  * Verify the module TX logic level and the board RX input rating; use
  * level shifting where required for a reseller variant.
  * Connect grounds. For the DFRobot SEN0311, leave module RX disconnected
@@ -17,7 +18,10 @@
 
 A02YYUW sonar;
 
-#if defined(ARDUINO_ARCH_STM32) && defined(ARDUINO_NUCLEO_F446RE)
+#if defined(ARDUINO_NUCLEO_F767ZI)
+Uart sonarSerial(PG9, PG14);
+#define A02YYUW_SENSOR_SERIAL sonarSerial
+#elif defined(ARDUINO_NUCLEO_F446RE) || defined(ARDUINO_NUCLEO_F303RE) || defined(ARDUINO_NUCLEO_G071RB)
 Uart sonarSerial(PA10, PA9);  // STM32duino constructor: RX, TX.
 #define A02YYUW_SENSOR_SERIAL sonarSerial
 #elif defined(HAVE_HWSERIAL1) || defined(SERIAL_PORT_HARDWARE1)

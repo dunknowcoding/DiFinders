@@ -18,6 +18,10 @@ overrides:
     examples: [HC_SR04_BasicRead]
 
   # UART ranging
+  URM09:
+    examples: [URM09_BasicRead]
+  SEN0313:
+    examples: [A01NYUB_BasicRead]
   A02YYUW:
     examples: [A02YYUW_BasicRead]
   TFMini:

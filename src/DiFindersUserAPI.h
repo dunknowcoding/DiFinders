@@ -43,6 +43,8 @@ using DiFinders::GY_US42;
 using DiFinders::GY_US42_UART;
 using DiFinders::GY_US42_Pulse;
 using DiFinders::SRF02;
+using DiFinders::URM09;
+using DiFinders::SEN0313;
 using DiFinders::A01NYUB;
 using DiFinders::A02YYUW;
 using DiFinders::Benewake_TF03;

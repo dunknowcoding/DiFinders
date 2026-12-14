@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dunknowcoding/DiFinders/releases/tag/v0.1.3"><code>v0.1.3</code></a> ·
+  <a href="https://github.com/dunknowcoding/DiFinders/releases/tag/v0.2.0"><code>v0.2.0</code></a> ·
   <code>AVR</code> · <code>UNO R4</code> · <code>ESP32</code> · <code>SAMD</code> · <code>STM32</code> · <code>RP2040 / Pico 2</code> · <code>nRF52 / nRF53</code>
 </p>
 
@@ -50,7 +50,7 @@ Complements Adafruit / DFRobot / SparkFun libraries for the **long tail** of clo
 
 ### Arduino IDE 2.x (recommended)
 
-1. Download [**v0.1.3 source ZIP**](https://github.com/dunknowcoding/DiFinders/archive/refs/tags/v0.1.3.zip) or clone this repo.
+1. Download [**v0.2.0 source ZIP**](https://github.com/dunknowcoding/DiFinders/archive/refs/tags/v0.2.0.zip) or clone this repo.
 2. **Sketch → Include Library → Add .ZIP Library…** → select the `DiFinders` folder (contains `library.properties`).
 3. Restart the IDE. Confirm **Sketch → Include Library → DiFinders** appears.
 4. Install your board package (e.g. **Arduino UNO R4 Boards**, **esp32** by Espressif).
@@ -269,3 +269,15 @@ when the Echo output exceeds the input rating. Use distinct EXTI lines for
 concurrent interrupts. Each sensor class currently routes one interrupt target.
 Validate rising, falling and both-edge callbacks with known pulses before
 relying on measured distances. Builds alone do not validate the wiring.
+
+### DFRobot ultrasonic modules in 0.2.0
+
+- [Gravity URM09 I2C SEN0304](docs/sensors/Urm09Sensor.md) uses explicit
+  V1.0 and V3.0 settings. Start with URM09_BasicRead.
+- [SEN0313 A01NYUB](docs/sensors/Sen0313Sensor.md) uses an opt-in UART
+  range and timeout profile. Open A01NYUB_BasicRead. The generic alias is
+  unchanged.
+
+Run `bash tests/ultrasonic-host.sh` for register and frame tests. With
+STM32duino 3.1.0 installed, `bash extras/verify-nucleo.sh` builds the
+F303RE, G071RB and F767ZI examples. No physical board testing is implied.

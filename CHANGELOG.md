@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- Add passive I2C ranging for DFRobot SEN0304 Gravity URM09 V1.0 and V3.0.
+  Select the revision explicitly. V3 has no programmable range.
+- Add an opt-in SEN0313 UART profile with its own valid distance interval
+  and processed-output timeout. Keep the generic A01NYUB alias unchanged.
+- Select dedicated sensor UARTs on NUCLEO-F303RE, G071RB and F767ZI.
+- Reject GY-US42 incomplete transfers and prevent large centimetre values
+  from wrapping to plausible millimetre readings.
+
 ## 0.1.3 — Example and interrupt portability
 
 - Fix AVR links for VL53L4CD and correct example includes, types and API calls.

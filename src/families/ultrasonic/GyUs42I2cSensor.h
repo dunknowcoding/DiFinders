@@ -45,8 +45,9 @@ class GyUs42I2cSensor {
 
     uint8_t status = 4;
     wire_->beginTransmission(address_);
-    wire_->write(kRangeCommand);
+    const bool queued = wire_->write(kRangeCommand) == 1;
     status = wire_->endTransmission();
+    if (!queued && status == 0) status = 1;
     lastI2cStatus_ = status;
     if (status != 0) {
       reading.status = SensorStatus::Error;
@@ -64,22 +65,24 @@ class GyUs42I2cSensor {
       return reading;
     }
 
-    const uint8_t high = static_cast<uint8_t>(wire_->read());
-    const uint8_t low = static_cast<uint8_t>(wire_->read());
-
-    const uint16_t distanceCm = static_cast<uint16_t>((static_cast<uint16_t>(high) << 8) | low);
-    reading.distanceMm = static_cast<uint16_t>(distanceCm * 10U);
-    reading.rawValue = distanceCm;
-    if (distanceCm == 0) {
-      reading.status = SensorStatus::Timeout;
-    } else if (reading.distanceMm < kBlindZoneMm) {
-      reading.status = SensorStatus::OutOfRange;
-    } else if (reading.distanceMm > kMaxDistanceMm) {
-      reading.status = SensorStatus::OutOfRange;
+    const int high = wire_->read();
+    const int low = wire_->read();
+    if (high < 0 || low < 0) {
+      lastI2cStatus_ = 4;
+      reading.status = SensorStatus::Error;
     } else {
-      reading.status = SensorStatus::Ok;
+      reading.rawValue = static_cast<uint16_t>((static_cast<uint16_t>(high) << 8) | low);
+      // A bad 16-bit centimetre sample must never wrap into the valid range.
+      const uint32_t mm = static_cast<uint32_t>(reading.rawValue) * 10U;
+      if (mm <= UINT16_MAX) reading.distanceMm = static_cast<uint16_t>(mm);
+      if (mm == 0) {
+        reading.status = SensorStatus::Timeout;
+      } else if (mm < kBlindZoneMm || mm > kMaxDistanceMm) {
+        reading.status = SensorStatus::OutOfRange;
+      } else {
+        reading.status = SensorStatus::Ok;
+      }
     }
-
     lastReading_ = reading;
     return reading;
   }
@@ -94,10 +97,12 @@ class GyUs42I2cSensor {
     }
     uint8_t status = 4;
     wire_->beginTransmission(address_);
-    wire_->write(kChangeAddressCommand1);
-    wire_->write(kChangeAddressCommand2);
-    wire_->write(static_cast<uint8_t>(newAddress << 1));
+    const bool queued = wire_->write(kChangeAddressCommand1) == 1 &&
+                        wire_->write(kChangeAddressCommand2) == 1 &&
+                        wire_->write(static_cast<uint8_t>(newAddress << 1)) == 1;
     status = wire_->endTransmission();
+    if (!queued && status == 0) status = 1;
+    lastI2cStatus_ = status;
     if (status != 0) {
       return false;
     }

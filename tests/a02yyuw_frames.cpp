@@ -25,6 +25,24 @@ static std::array<uint8_t, 4> frame(uint16_t distance) {
 }
 
 int main() {
+  {
+    FakeSerial port;
+    DiFinders::Sen0313Sensor outdoor(port);
+    for (uint16_t mm : {0, 279, 280, 1953, 7500, 7501, 65535}) {
+      const auto packet = frame(mm);
+      port.bytes.assign(packet.begin(), packet.end());
+      const auto reading = outdoor.read();
+      assert(reading.rawValue == mm);
+      assert(reading.valid() == (mm >= 280 && mm <= 7500));
+    }
+    const uint32_t start = now;
+    assert(outdoor.read().status == DiFinders::SensorStatus::Timeout);
+    assert(now - start >= 300 && now - start < 400);
+    DiFinders::A02YYUWSensor generic(port);
+    const auto close = frame(100);
+    port.bytes.assign(close.begin(), close.end());
+    assert(generic.read().valid());
+  }
   const auto late = frame(1953);
   const auto split = frame(1000);
   for (uint16_t n = 511; n <= 4500; n += 255) {
